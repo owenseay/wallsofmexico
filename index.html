@@ -63,26 +63,97 @@
   }
 
   .control-btn {
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 24px;
-    padding: 8px 20px;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.5);
+    background: rgba(10,10,10,0.78);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 18px;
+    padding: 9px 20px;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+    color: rgba(255,255,255,0.92);
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background 0.2s, border-color 0.2s;
     font-family: inherit;
   }
 
+  /* fixed width so the buttons don't shift as the name changes */
+  #regenBtn { width: 96px; padding-left: 0; padding-right: 0; white-space: nowrap; }
+
   .control-btn:hover {
-    background: rgba(255,255,255,0.12);
-    color: rgba(255,255,255,0.8);
+    background: rgba(45,45,45,0.92);
+    border-color: rgba(255,255,255,0.35);
   }
+
+  /* -- first-visit tour: a small speech bubble beside the thing it describes -- */
+  .tour {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 212px;
+    padding: 13px 8px 5px 16px;
+    border-radius: 16px;
+    background: #f7f1e3;
+    color: #3b342b;
+    font-size: 14px;
+    line-height: 1.4;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    z-index: 52;
+  }
+
+  /* the bubble's tail; --tail is set in layoutTour */
+  .tour::after {
+    content: '';
+    position: absolute;
+    left: var(--tail, 50%);
+    bottom: -7px;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    background: inherit;
+    border-radius: 0 0 4px 0;
+    transform: rotate(45deg);
+  }
+
+  #tourText { padding-right: 8px; }
+
+  .tour-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    margin-left: -10px;
+  }
+
+  .tour-row button {
+    height: 38px;
+    padding: 0 10px;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .tour-row button:hover { background: rgba(59,52,43,0.08); }
+  .tour-row #tourSkip { color: #7a6f60; }
+  .tour-row #tourNext { font-weight: 600; }
+
+  /* circles the color that the first bubble points to */
+  .tour-ring {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border: 2.5px solid #f7f1e3;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(10,10,10,0.5), inset 0 0 0 1.5px rgba(10,10,10,0.5);
+    pointer-events: none;
+    z-index: 51;
+  }
+
+  .tour[hidden], .tour-ring[hidden] { display: none; }
 
   /* -- site mark -- */
   .site-mark {
@@ -252,29 +323,28 @@
   }
 
   .lightbox-img-wrap {
-    max-width: 88vw;
-    max-height: 80vh;
-    line-height: 0;
+    position: relative;
+    width: min(88vw, 80vh, 1200px);
+    aspect-ratio: 1;
+    overflow: hidden;
   }
 
-  .lightbox img {
-    max-width: 88vw;
-    max-height: 80vh;
-    object-fit: contain;
-    transition: transform 0.2s ease, opacity 0.35s ease;
+  /* small version sits under the full photo, over the wall's color */
+  .lightbox-img-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.12s ease;
     -webkit-user-drag: none;
     user-select: none;
-    pointer-events: auto;
   }
 
-  .lightbox img.loading {
-    opacity: 0;
-    transition: none;
-  }
-
-  .lightbox img.sliding {
-    opacity: 0;
-  }
+  .lightbox-img-wrap img.full { transition-duration: 0.2s; }
+  .lightbox-img-wrap img.ready { opacity: 1; }
+  .lightbox-img-wrap img.instant { transition: none; }
 
   .lightbox-info {
     margin-top: 20px;
@@ -300,19 +370,23 @@
 
   .lightbox-pin {
     background: none;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
     border-radius: 50%;
-    width: 28px;
-    height: 28px;
+    position: relative;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s;
-    font-size: 14px;
-    color: rgba(255,255,255,0.4);
+    font-size: 20px;
+    color: rgba(255,255,255,0.7);
     padding: 0;
   }
+
+  /* a little extra room to tap around the pin */
+  .lightbox-pin::after { content: ''; position: absolute; inset: -4px; }
 
   .lightbox-pin:hover,
   .lightbox-pin.active {
@@ -350,7 +424,7 @@
   @media (max-width: 600px) {
     .lightbox-nav { display: none; }
     .bottom-controls { bottom: 16px; gap: 8px; }
-    .control-btn { padding: 10px 22px; font-size: 11px; }
+    .control-btn { padding: 12px 22px; }
     .about-content { padding: 70px 24px 40px; font-size: 14px; }
     .about-photo { width: 100px; }
   }
@@ -362,8 +436,17 @@
     <canvas id="pixelCanvas"></canvas>
   </div>
 
+  <div class="tour-ring" id="tourRing" aria-hidden="true" hidden></div>
+  <div class="tour" id="tour" role="region" aria-label="How this works" hidden>
+    <div id="tourText" aria-live="polite"></div>
+    <div class="tour-row">
+      <button id="tourSkip">Skip</button>
+      <button id="tourNext">Next &rarr;</button>
+    </div>
+  </div>
+
   <div class="bottom-controls">
-    <button class="control-btn" id="regenBtn">Regenerate</button>
+    <button class="control-btn" id="regenBtn">Voronoi</button>
     <button class="control-btn" id="videoBtn">&#9654;</button>
     <button class="control-btn" id="aboutBtn">About</button>
   </div>
@@ -380,7 +463,7 @@
       <img src="corn_sack_frames.webp" alt="Owen Seay" class="about-photo">
       <p class="about-title">Walls of Mexico</p>
       <p>I photographed a bunch of walls while walking around the streets of Valladolid, Mexico. Each of the 100 images has been reduced to a single pixel and the predominant color of that pixel mapped back to the wall it came from.</p>
-      <p>In contrast to the stone, concrete, and plaster that make up the walls themselves, the website uses that palette of 100 colors to generate interactive digital patterns and textures. Click a color to see a wall. Click the GPS pin to stand in front of it. Enter Street View to walk around and look for the actual wall that I photographed. Some of them have been covered up or painted over since I took the photos, but many of them can still be seen. Can you find <em>005 Hi</em>?</p>
+      <p>In contrast to the stone, concrete, and plaster that make up the walls themselves, the website uses that palette of 100 colors to generate interactive digital patterns and textures. Click a color to see a wall. Click the GPS pin to enter Street View and look around for the actual wall that I photographed. Some of them have been covered up or painted over since I took the photos, but many of them can still be seen. Can you find <em>005 Hi</em>?</p>
       <p>While I was there, I used scrap wood from a local carpentry yard to build frames for the photos. Check out the video for that process. It turned out there were small termites living inside the wood and the frames were eventually destroyed.</p>
       <p>All 100 photos have since been professionally reframed at 12&rdquo; &times; 12&rdquo;. They have yet to be displayed.</p>
       <img src="reframed-wall-photos.webp" alt="100 reframed wall photos stacked on a pallet" style="width: 100%; max-width: 500px; border-radius: 10px; margin-top: 1.5em; opacity: 0.9;">
@@ -391,13 +474,11 @@
   <div class="lightbox" id="lightbox">
     <button class="lightbox-nav lightbox-prev" id="lbPrev">&#8249;</button>
     <button class="lightbox-nav lightbox-next" id="lbNext">&#8250;</button>
-    <div class="lightbox-img-wrap" id="lbImgWrap">
-      <img id="lbImg" src="" alt="" draggable="false" oncontextmenu="return false">
-    </div>
+    <div class="lightbox-img-wrap" id="lbImgWrap"></div>
     <div class="lightbox-info">
       <div class="lightbox-swatch" id="lbSwatch"></div>
       <div class="lightbox-name" id="lbName"></div>
-      <button class="lightbox-pin hidden" id="lbPin" title="View location">&#9906;</button>
+      <button class="lightbox-pin hidden" id="lbPin" title="Open in Street View" aria-label="Open in Street View">&#9906;</button>
     </div>
   </div>
 
@@ -414,7 +495,7 @@ const videoClose = document.getElementById('videoClose');
 
 let pixels = []; // each pixel: { x, y, w, h, wallIndex }
 let currentPattern = 0;
-const patterns = ['scatter', 'voronoi', 'flow', 'grid', 'threads', 'wave'];
+const patterns = ['voronoi', 'scatter', 'grid', 'flow', 'threads', 'wave'];
 
 // Hidden hit canvas for pixel-perfect click detection on non-rectangular patterns
 const hitCanvas = document.createElement('canvas');
@@ -457,6 +538,9 @@ function generate() {
   hitCtx.clearRect(0, 0, W, H);
 
   const pattern = patterns[currentPattern % patterns.length];
+  const patternName = pattern[0].toUpperCase() + pattern.slice(1);
+  regenBtn.textContent = patternName;
+  regenBtn.setAttribute('aria-label', 'Pattern: ' + patternName + '. Show the next pattern');
 
   if (pattern === 'scatter') generateScatter(W, H);
   else if (pattern === 'flow') generateFlow(W, H);
@@ -464,10 +548,17 @@ function generate() {
   else if (pattern === 'wave') generateWave(W, H);
   else if (pattern === 'threads') generateThreads(W, H);
   else if (pattern === 'voronoi') generateVoronoi(W, H);
+
+  layoutTour();
+}
+
+// Phones get fewer shapes, so they don't pile up on a small screen
+function thinForPhone(count, W, H) {
+  return Math.min(W, H) < 600 ? Math.round(count * Math.min(1, W * H / 960000)) : count;
 }
 
 function generateScatter(W, H) {
-  const count = 2000;
+  const count = thinForPhone(2000, W, H);
   for (let i = 0; i < count; i++) {
     const wi = Math.floor(Math.random() * WALLS.length);
     const w = WALLS[wi];
@@ -505,7 +596,7 @@ function generateMosaic(W, H) {
 }
 
 function generateFlow(W, H) {
-  const count = 3000;
+  const count = thinForPhone(3000, W, H);
   const seed = Math.random() * 1000;
 
   for (let i = 0; i < count; i++) {
@@ -713,43 +804,43 @@ function generateVoronoi(W, H) {
 regenBtn.addEventListener('click', () => {
   currentPattern++;
   generate();
+  tourDid(1);
 });
 
 // ---- Click to open wall photo ----
-canvas.addEventListener('click', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-
+function wallAt(mx, my) {
   if (useHitCanvas) {
     const pixel = hitCtx.getImageData(Math.floor(mx), Math.floor(my), 1, 1).data;
-    if (pixel[0] === 0 && pixel[1] === 0) return;
+    if (pixel[0] === 0 && pixel[1] === 0) return -1;
     const wi = colorToWallIndex(pixel[0], pixel[1]);
-    if (wi >= 0 && wi < WALLS.length) {
-      openLightbox(wi);
-    }
-    return;
+    return wi >= 0 && wi < WALLS.length ? wi : -1;
   }
 
   for (let i = pixels.length - 1; i >= 0; i--) {
     const p = pixels[i];
-    if (mx >= p.x && mx <= p.x + p.w && my >= p.y && my <= p.y + p.h) {
-      openLightbox(p.wallIndex);
-      return;
-    }
+    if (mx >= p.x && mx <= p.x + p.w && my >= p.y && my <= p.y + p.h) return p.wallIndex;
   }
+  return -1;
+}
+
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const wi = wallAt(e.clientX - rect.left, e.clientY - rect.top);
+  if (wi >= 0) openLightbox(wi);
 });
 
 // ---- Lightbox ----
 const lightbox = document.getElementById('lightbox');
 const lbImgWrap = document.getElementById('lbImgWrap');
-const lbImg = document.getElementById('lbImg');
 const lbName = document.getElementById('lbName');
 const lbSwatch = document.getElementById('lbSwatch');
 const lbPin = document.getElementById('lbPin');
 let lbIndex = 0;
 let lbQueue = [];  // shuffled order for swiping
 let lbQueuePos = 0;
+
+// Walls with no Street View nearby: their pin opens the satellite map instead
+const NO_STREET_VIEW = new Set([]);
 
 function updateMapPin(w) {
   if (w.lat && w.lng) {
@@ -763,7 +854,10 @@ lbPin.addEventListener('click', (e) => {
   e.stopPropagation();
   const w = WALLS[lbIndex];
   if (w.lat && w.lng) {
-    window.open(`https://www.google.com/maps?q=${w.lat},${w.lng}&z=18&t=k`, '_blank');
+    const url = NO_STREET_VIEW.has(w.num)
+      ? `https://www.google.com/maps?q=${w.lat},${w.lng}&z=18&t=k`
+      : `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${w.lat},${w.lng}`;
+    window.open(url, '_blank');
   }
 });
 
@@ -783,79 +877,112 @@ function buildQueue(startIndex) {
   lbQueuePos = 0;
 }
 
-function openLightbox(i) {
+// ---- Photo loading ----
+// Each wall shows in three steps: its color, the small photo, then the full photo.
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+const thumbCache = new Map(); // wall index -> small <img>, kept so it shows instantly
+
+function loadThumb(i, priority) {
+  let img = thumbCache.get(i);
+  if (!img) {
+    img = new Image();
+    if (priority) img.fetchPriority = priority;
+    img.onerror = () => thumbCache.delete(i); // allow a retry next time
+    img.src = 'thumbs/' + WALLS[i].file;
+    thumbCache.set(i, img);
+  }
+  return img;
+}
+
+function revealWhenLoaded(img) {
+  img.draggable = false;
+  img.classList.remove('ready', 'instant');
+  if (img.complete && img.naturalWidth) {
+    img.classList.add('ready', 'instant');
+  } else {
+    img.addEventListener('load', () => img.classList.add('ready'), { once: true });
+  }
+}
+
+// Computers: fetch every small photo quietly after the page loads (about 5 MB).
+// Phones and data-saver: skip this and load them as needed.
+function loadAllThumbs() {
+  const todo = WALLS.map((_, i) => i);
+  const next = () => {
+    if (!todo.length) return;
+    const img = loadThumb(todo.shift(), 'low');
+    if (img.complete) return next();
+    img.addEventListener('load', next, { once: true });
+    img.addEventListener('error', next, { once: true });
+  };
+  for (let n = 0; n < 4; n++) next();
+}
+
+if (!isTouch && !saveData) {
+  if (document.readyState === 'complete') loadAllThumbs();
+  else window.addEventListener('load', loadAllThumbs);
+}
+
+function showWall(i) {
   lbIndex = i;
-  buildQueue(i);
   const w = WALLS[i];
   lbImgWrap.style.background = `rgb(${w.r},${w.g},${w.b})`;
-  lbImg.classList.add('loading');
-  lbImg.src = 'med/' + w.file;
-  lbImg.alt = w.name;
-  lbImg.onload = () => {
-    lbImg.classList.remove('loading');
-    lbImg.onload = null;
-  };
   lbName.textContent = w.name + ' ' + w.num;
   lbSwatch.style.background = w.hex;
   updateMapPin(w);
-  lightbox.classList.add('open');
-  preloadNearby();
+
+  const thumb = loadThumb(i);
+  thumb.alt = '';
+  revealWhenLoaded(thumb);
+
+  // A new element each time, so a slow photo can never appear under another wall's name
+  const full = new Image();
+  full.className = 'full';
+  full.alt = w.name;
+  full.src = 'med/' + w.file;
+  revealWhenLoaded(full);
+
+  lbImgWrap.replaceChildren(thumb, full);
+
+  // Get the neighbors ready: small photos now, full ones once this one is done
+  [1, 2, 3, -1].forEach(d => loadThumb(queueAt(d)));
+  const preloadFull = () => {
+    if (lbIndex !== i || saveData) return;
+    (isTouch ? [1] : [1, 2]).forEach(d => {
+      new Image().src = 'med/' + WALLS[queueAt(d)].file;
+    });
+  };
+  if (full.complete && full.naturalWidth) preloadFull();
+  else full.addEventListener('load', preloadFull, { once: true });
 }
 
-function preloadNearby() {
-  for (let i = 1; i <= 3; i++) {
-    const idx = (lbQueuePos + i) % lbQueue.length;
-    new Image().src = 'med/' + WALLS[lbQueue[idx]].file;
-  }
+function queueAt(offset) {
+  return lbQueue[(lbQueuePos + offset + lbQueue.length) % lbQueue.length];
+}
+
+function openLightbox(i) {
+  buildQueue(i);
+  showWall(i);
+  lightbox.classList.add('open');
 }
 
 function closeLightbox() {
   lightbox.classList.remove('open');
   lbImgWrap.style.background = '';
+  lbImgWrap.replaceChildren();
+  tourDid(0);
 }
-
-let isAnimating = false;
-let fallbackTimer = null;
 
 function navigateLb(dir) {
-  if (isAnimating) return;
-  isAnimating = true;
-  clearTimeout(fallbackTimer);
-
-  // Fade out
-  lbImg.classList.add('sliding');
-
-  setTimeout(() => {
-    // Navigate through shuffled queue
-    lbQueuePos = (lbQueuePos + dir + lbQueue.length) % lbQueue.length;
-    lbIndex = lbQueue[lbQueuePos];
-    const w = WALLS[lbIndex];
-    lbImgWrap.style.background = `rgb(${w.r},${w.g},${w.b})`;
-    lbImg.src = 'med/' + w.file;
-    lbImg.alt = w.name;
-    lbName.textContent = w.name + ' ' + w.num;
-    lbSwatch.style.background = w.hex;
-    updateMapPin(w);
-
-    // Fade in once loaded
-    lbImg.onload = () => {
-      clearTimeout(fallbackTimer);
-      lbImg.classList.remove('sliding');
-      lbImg.onload = null;
-      preloadNearby();
-      setTimeout(() => { isAnimating = false; }, 200);
-    };
-    // Fallback in case onload doesn't fire (cached image)
-    fallbackTimer = setTimeout(() => {
-      lbImg.classList.remove('sliding');
-      preloadNearby();
-      isAnimating = false;
-    }, 300);
-  }, 200);
+  lbQueuePos = (lbQueuePos + dir + lbQueue.length) % lbQueue.length;
+  showWall(lbQueue[lbQueuePos]);
 }
 
+lbImgWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+
 lightbox.addEventListener('click', (e) => {
-  if (e.target === lightbox || e.target === lbImg || e.target === lbImgWrap || e.target === lbName) {
+  if (e.target === lightbox || lbImgWrap.contains(e.target) || e.target === lbName) {
     closeLightbox();
   }
 });
@@ -897,6 +1024,7 @@ function openVideo() {
 function closeVideo() {
   videoLightbox.classList.remove('open');
   videoFrame.src = '';
+  tourDid(2);
 }
 
 videoBtn.addEventListener('click', openVideo);
@@ -936,6 +1064,93 @@ lightbox.addEventListener('touchend', (e) => {
     else navigateLb(1);           // swipe left = next
   }
 });
+
+// ---- First-visit tour ----
+// Three tips, each in a bubble beside what it describes. Use Next, or just do the
+// thing it says, to move on. Finishing or skipping hides it for good in that browser.
+const tour = document.getElementById('tour');
+const tourRing = document.getElementById('tourRing');
+const tourNext = document.getElementById('tourNext');
+const TOUR_KEY = 'wallsTourDone';
+const tourVerb = isTouch ? 'Tap' : 'Click';
+const TOUR = [
+  { text: `Every color is a real wall in Mexico. ${tourVerb} one to see it.` },
+  { text: `${tourVerb} the pattern name to change it.`, target: regenBtn },
+  { text: `${tourVerb} \u25B6\uFE0E to see the frames being made.`, target: videoBtn }
+];
+let tourStep = -1; // -1 = not showing
+
+// A spot near (x, y) that really opens a wall, away from the edge of its shape if possible
+function findColorSpot(x, y) {
+  let first = null;
+  for (let r = 0; r < 140; r += 4) {
+    for (let a = 0; a < 6.28; a += r ? 6 / r : 7) {
+      const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      if (px < 20 || px > window.innerWidth - 20) continue;
+      const wi = wallAt(px, py);
+      if (wi < 0) continue;
+      if (!first) first = { x: px, y: py };
+      if ([[6, 0], [-6, 0], [0, 6], [0, -6]].every(([dx, dy]) => wallAt(px + dx, py + dy) === wi)) {
+        return { x: px, y: py };
+      }
+    }
+    if (first && r > 48) break;
+  }
+  return first || { x, y };
+}
+
+function layoutTour() {
+  if (tourStep < 0) return;
+  const W = window.innerWidth, H = window.innerHeight;
+  const el = TOUR[tourStep].target;
+  let x, tip; // where the tail points
+
+  tourRing.hidden = !!el;
+  if (el) {
+    const b = el.getBoundingClientRect();
+    x = b.left + b.width / 2;
+    tip = b.top - 5;
+  } else {
+    const spot = findColorSpot(W / 2, Math.max(H * 0.48, 165));
+    x = spot.x;
+    tip = spot.y - 17;
+    tourRing.style.left = spot.x + 'px';
+    tourRing.style.top = spot.y + 'px';
+  }
+
+  const w = tour.offsetWidth;
+  const left = Math.max(12, Math.min(W - w - 12, x - w / 2));
+  tour.style.left = left + 'px';
+  tour.style.top = (tip - 10 - tour.offsetHeight) + 'px';
+  tour.style.setProperty('--tail', Math.max(24, Math.min(w - 24, x - left)) + 'px');
+}
+
+function showTourStep(n) {
+  tourStep = n < TOUR.length ? n : -1;
+  tour.hidden = tourStep < 0;
+  if (tourStep < 0) {
+    tourRing.hidden = true;
+    try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+    return;
+  }
+  document.getElementById('tourText').textContent = TOUR[n].text;
+  const last = n === TOUR.length - 1;
+  tourNext.textContent = last ? 'Got it' : 'Next \u2192';
+  document.getElementById('tourSkip').style.visibility = last ? 'hidden' : '';
+  layoutTour();
+}
+
+// Called when someone does what a tip describes
+function tourDid(n) {
+  if (tourStep === n) showTourStep(n + 1);
+}
+
+tourNext.addEventListener('click', () => showTourStep(tourStep + 1));
+document.getElementById('tourSkip').addEventListener('click', () => showTourStep(TOUR.length));
+
+let tourSeen = false;
+try { tourSeen = localStorage.getItem(TOUR_KEY) === '1'; } catch (e) {}
+if (!tourSeen) setTimeout(() => showTourStep(0), 1200);
 
 // ---- Launch canvas on load ----
 resizeCanvas();
